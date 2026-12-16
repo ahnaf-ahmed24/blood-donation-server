@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "mongo:local": "node scripts/local-mongo.mjs",
     "seed": "tsx src/seed/seed.ts",
-    "make-admin": "tsx src/seed/makeAdmin.ts"
+    "make-admin": "tsx src/seed/makeAdmin.ts",
+    "test:api": "tsx src/tests/smoke.ts"
   },
   "keywords": [
     "blood-donation",
