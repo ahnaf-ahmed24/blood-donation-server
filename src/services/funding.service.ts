@@ -1,6 +1,7 @@
 import Funding, { IFunding } from "../models/Funding";
 import ApiError from "../utils/ApiError";
 import type { IUser } from "../models/User";
+import env from "../config/env";
 import { createPaymentIntent, isPaymentSucceeded, isStripeConfigured } from "./stripe.service";
 
 const MIN_AMOUNT = 1;
@@ -30,7 +31,7 @@ function normaliseAmount(raw: unknown): number {
 /** Step 1 of "Give Fund": ask Stripe for a PaymentIntent (or use demo mode). */
 export async function startCheckout(actor: IUser, rawAmount: unknown): Promise<CheckoutSession> {
   const amount = normaliseAmount(rawAmount);
-  const currency = env_currency();
+  const currency = env.stripe.currency;
 
   if (!isStripeConfigured()) {
     return {
@@ -58,12 +59,8 @@ export async function startCheckout(actor: IUser, rawAmount: unknown): Promise<C
     currency,
     clientSecret: intent.client_secret ?? undefined,
     paymentIntentId: intent.id,
-    publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || undefined,
+    publishableKey: env.stripe.publishableKey || undefined,
   };
-}
-
-function env_currency(): string {
-  return process.env.STRIPE_CURRENCY || "usd";
 }
 
 /** Step 2: persist the funding after the browser confirms the payment. */
@@ -87,7 +84,7 @@ export async function recordFunding(
     userName: actor.name,
     userEmail: actor.email,
     amount,
-    currency: env_currency(),
+    currency: env.stripe.currency,
     paymentIntentId,
     status: "succeeded",
     fundingDate: new Date(),
