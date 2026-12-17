@@ -2,7 +2,9 @@ node_modules/
 dist/
 coverage/
 .data/
-.env
+# env files – the template is committed, real values are not
+.env*
+!.env.example
 .env.local
 .env.*.local
 *.log
