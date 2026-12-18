@@ -4,7 +4,7 @@ import rateLimit from "express-rate-limit";
 import corsMiddleware from "./config/cors";
 import routes from "./routes";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler";
-import { connectionState } from "./config/db";
+import { connectDB, connectionState } from "./config/db";
 import env from "./config/env";
 
 export function createApp(): Application {
@@ -55,4 +55,24 @@ export function createApp(): Application {
   return app;
 }
 
-export default createApp;
+/**
+ * Vercel entry point -------------------------------------------------------
+ *
+ * Vercel detects Express by looking for an entry file that imports
+ * `express` (one of `app.ts` / `index.ts` / `server.ts`, at the root or
+ * under `src/`) and expects its default export to be the app itself.
+ * `src/app.ts` is that file, so the default export must be a ready-to-serve
+ * app instance rather than only the factory.
+ *
+ * The connection warm-up is safe in every environment: `connectDB()` is a
+ * singleton (see `config/db.ts`), local dev still boots through
+ * `src/server.ts`'s own `connectDB()` call, and mongoose buffers queries
+ * until the connection is established. Failures are logged by `connectDB`
+ * and surface on the first request.
+ */
+const app = createApp();
+void connectDB().catch(() => {
+  /* already logged – the first request will report it */
+});
+
+export default app;
