@@ -1,0 +1,28 @@
+# Render blueprint – the LifeLink API (Express + MongoDB).
+# `render.yaml` documents exactly how the service is built and which
+# environment variables it needs; secrets are never stored here.
+services:
+  - type: web
+    name: lifelink-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # MongoDB Atlas connection string – set in the Render dashboard.
+      - key: MONGODB_URI
+        sync: false
+      # Shared with the Next.js app (must be byte-identical) – set in the
+      # Render dashboard.
+      - key: JWT_SECRET
+        sync: false
+      # Public origin of the deployed frontend.
+      - key: CLIENT_URL
+        value: https://lifelink-blood-donation.vercel.app
+      - key: CORS_ORIGINS
+        value: https://lifelink-blood-donation.vercel.app
