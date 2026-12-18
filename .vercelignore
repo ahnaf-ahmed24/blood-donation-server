@@ -1,0 +1,15 @@
+# Vercel uploads only what the function needs; everything else is noise
+# (and local state such as the dev mongod's lock files must never leave
+# this machine). Vercel does NOT read .gitignore, hence this file.
+node_modules
+.data
+dist
+coverage
+.env
+.env.*
+!.env.example
+.vercel
+*.log
+.idea
+.vscode
+.DS_Store
