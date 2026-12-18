@@ -4,6 +4,7 @@
   "private": true,
   "description": "Express + MongoDB API server for the LifeLink Blood Donation Application (modular pattern, JWT role based auth).",
   "main": "dist/server.js",
+  "type": "commonjs",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
