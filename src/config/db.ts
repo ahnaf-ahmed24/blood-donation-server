@@ -23,7 +23,13 @@ export async function connectDB(): Promise<typeof mongoose> {
     })
     .catch((error) => {
       connectionPromise = null;
-      logger.error(`MongoDB connection failed: ${error.message}`);
+      // Surface the driver's root cause (DNS, refused socket, TLS, auth) so a
+      // failing deploy can be diagnosed from logs alone.
+      const cause = (error as { cause?: { code?: string; message?: string } }).cause;
+      logger.error(
+        `MongoDB connection failed: ${error.name}: ${error.message}` +
+          (cause ? ` | cause: ${cause.code ?? ""} ${cause.message ?? ""}` : "")
+      );
       throw error;
     });
 
