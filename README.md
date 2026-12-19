@@ -7,6 +7,7 @@ services → models).
 
 > Repository: [github.com/ahnaf-ahmed24/blood-donation-server](https://github.com/ahnaf-ahmed24/blood-donation-server)
 > Client repository: [github.com/ahnaf-ahmed24/blood-donation-client](https://github.com/ahnaf-ahmed24/blood-donation-client)
+> Live API: **https://lifelink-api.vercel.app/api** — client: **https://lifelink-blood-donation-app.vercel.app**
 
 ## Purpose
 
@@ -127,15 +128,20 @@ npm run test:api     # terminal 2  →  ✅ 41 passed  ❌ 0 failed
 
 ## Deployment
 
+Both apps deploy to **Vercel** — `vercel.json` pins `framework: express` and
+`regions: ["iad1"]` so the API runs next to the Atlas cluster.
+
 1. Create an **Atlas** cluster and put its connection string in `MONGODB_URI`.
-2. Deploy this folder to Render / Railway / Railway-like Node host:
+   A non-SRV URI must carry `tls=true`; Atlas rejects plaintext handshakes.
+2. Deploy this folder to Vercel:
+   - root directory `server/`
    - build command: `npm install && npm run build`
    - start command: `npm start`
 3. Set every variable from the table above, especially:
-   - `CORS_ORIGINS=https://your-live-client.vercel.app`
+   - `CORS_ORIGINS=https://lifelink-blood-donation-app.vercel.app`
    - `JWT_SECRET` = the same value used by the client
-4. Smoke-check `https://your-api.onrender.com/api/health` – it must return
-   `{"success":true,...}` with no CORS / 404 / 504 errors.
+4. Smoke-check `https://lifelink-api.vercel.app/api/health` – it must return
+   `{"success":true,...,"database":"connected"}` with no CORS / 404 / 504 errors.
 
 ## Making an account an admin
 
