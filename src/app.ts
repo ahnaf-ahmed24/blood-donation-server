@@ -69,10 +69,17 @@ export function createApp(): Application {
  * `src/server.ts`'s own `connectDB()` call, and mongoose buffers queries
  * until the connection is established. Failures are logged by `connectDB`
  * and surface on the first request.
+ *
+ * It is deferred by a tick on purpose: a socket opened *during* module
+ * evaluation on a cold instance loses the race and burns the whole
+ * server-selection timeout, which shows up as a ~10s stall on the first
+ * request. Starting after the module has finished evaluating avoids it.
  */
 const app = createApp();
-void connectDB().catch(() => {
-  /* already logged – the first request will report it */
-});
+setTimeout(() => {
+  void connectDB().catch(() => {
+    /* already logged – the first request will report it */
+  });
+}, 0).unref();
 
 export default app;
